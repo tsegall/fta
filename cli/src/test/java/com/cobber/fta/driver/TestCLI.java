@@ -300,4 +300,53 @@ public class TestCLI {
 		assertFalse(r.out().contains("\"semanticType\":\"EMAIL\""),
 				"Expected no semantic type with --noSemanticTypes:\n" + r.out());
 	}
+
+	// -------------------------------------------------------------------------
+	// Robustness / correctness fixes from the 18.16.x code review
+	// -------------------------------------------------------------------------
+
+	private static Path tempCsv(final String contents) throws IOException {
+		final Path tmp = Files.createTempFile("fta-cli-test", ".csv");
+		Files.writeString(tmp, contents, StandardCharsets.UTF_8);
+		return tmp;
+	}
+
+	@Test(groups = { TestGroups.ALL, TestGroups.CLI })
+	public void testHeaderOnlyFile() throws Exception {
+		final Path tmp = tempCsv("a,b,c\n");
+		try {
+			final Result r = run("--locale", "en-US", tmp.toString());
+			assertTrue(r.err().contains("No data records found"), "Expected 'No data records found', stderr: " + r.err());
+			assertFalse(r.err().contains("NullPointerException"), "Unexpected NPE, stderr: " + r.err());
+		} finally {
+			tmp.toFile().delete();
+		}
+	}
+
+	@Test(groups = { TestGroups.ALL, TestGroups.CLI })
+	public void testColumnOutOfRange() throws Exception {
+		final Path tmp = tempCsv("a,b\n1,2\n3,4\n");
+		try {
+			final Result r = run("--locale", "en-US", "--col", "2", tmp.toString());
+			assertTrue(r.err().contains("Column 2 does not exist"), "Expected 'Column 2 does not exist', stderr: " + r.err());
+			assertFalse(r.err().contains("ArrayIndexOutOfBounds"), "Unexpected AIOOBE, stderr: " + r.err());
+		} finally {
+			tmp.toFile().delete();
+		}
+	}
+
+	@Test(groups = { TestGroups.ALL, TestGroups.CLI })
+	public void testBulkTotalCount() throws Exception {
+		final Path tmp = tempCsv("key,fieldName,fieldValue,fieldCount\nk1,colA,x,10\nk1,colA,y,20\nk2,colB,p,100\nk2,colB,q,200\n");
+		try {
+			final Result r = run("--locale", "en-US", "--noPretty", "--bulk", tmp.toString());
+			assertEquals(r.exit(), 0, "Expected exit 0, stderr: " + r.err());
+			final List<String> lines = r.out().lines().filter(l -> l.startsWith("Field ")).toList();
+			assertEquals(lines.size(), 2, r.out());
+			assertTrue(lines.get(0).startsWith("Field 'colA'") && lines.get(0).contains("\"totalCount\":30"), lines.get(0));
+			assertTrue(lines.get(1).startsWith("Field 'colB'") && lines.get(1).contains("\"totalCount\":300"), lines.get(1));
+		} finally {
+			tmp.toFile().delete();
+		}
+	}
 }

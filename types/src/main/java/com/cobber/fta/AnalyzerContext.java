@@ -43,6 +43,21 @@ public class AnalyzerContext {
 	public AnalyzerContext() {
 	}
 
+	/**
+	 * Copy constructor - used so that a derived analysis (e.g. a nested re-analysis) can modify its context
+	 * without affecting the original.
+	 * @param other The AnalyzerContext to copy.
+	 */
+	public AnalyzerContext(final AnalyzerContext other) {
+		this.streamName = other.streamName;
+		this.dateResolutionMode = other.dateResolutionMode;
+		this.compositeName = other.compositeName;
+		this.compositeStreamNames = other.compositeStreamNames == null ? null : other.compositeStreamNames.clone();
+		this.streamIndex = other.streamIndex;
+		this.semanticTypes = other.semanticTypes == null ? null : other.semanticTypes.clone();
+		this.nested = other.nested;
+	}
+
 	public AnalyzerContext(final String streamName, final DateResolutionMode dateResolutionMode, final String compositeName, final String[] compositeStreamNames) {
 		this.streamName = streamName == null ? "anonymous" : streamName;
 		this.dateResolutionMode = dateResolutionMode == null ? DateResolutionMode.None : dateResolutionMode;

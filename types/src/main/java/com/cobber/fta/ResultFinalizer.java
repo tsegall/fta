@@ -19,9 +19,12 @@ import java.text.ParsePosition;
 import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Set;
@@ -1159,7 +1162,11 @@ class ResultFinalizer {
 		// If we have not detected a Semantic Type but the header looks really good, then try excluding the
 		// most popular non-valid entry in the hope that it is something like 'NA', 'XX', etc.
 		if (FTAType.STRING.equals(ac.facts.getMatchTypeInfo().getBaseType()) && !ac.facts.getMatchTypeInfo().isSemanticType() && !ac.analyzerContext.isNested() && ac.pluginThreshold != 100 && ac.facts.getCardinality().size() >= 4) {
-			for (final LogicalType logical : ac.plugins.getRegisteredSemanticTypes()) {
+			// Iterate in a deterministic order (priority, then name) - the first matching type wins, so a hash-ordered
+			// iteration could yield different answers on different runs.
+			final List<LogicalType> candidates = new ArrayList<>(ac.plugins.getRegisteredSemanticTypes());
+			candidates.sort(Comparator.comparingInt(LogicalType::getPriority).thenComparing(LogicalType::getSemanticType));
+			for (final LogicalType logical : candidates) {
 				final Map<String, Long> details = ac.facts.synthesizeBulk();
 				long worst = (ac.facts.sampleCount - (ac.facts.nullCount + ac.facts.blankCount)) / 20;
 				Map.Entry<String, Long> worstEntry = null;

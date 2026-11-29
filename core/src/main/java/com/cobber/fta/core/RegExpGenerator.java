@@ -78,7 +78,7 @@ public class RegExpGenerator {
 	 */
 	public static boolean isSpecial(final char ch) {
 		return ch == '.' ||  ch == '+' || ch == '*' || ch == '^' || ch == '$' || ch == '?' ||
-				ch == '[' || ch == ']' || ch == '(' || ch == ')' || ch == '{' || ch == '}' || ch == '|';
+				ch == '[' || ch == ']' || ch == '(' || ch == ')' || ch == '{' || ch == '}' || ch == '|' || ch == '\\';
 
 	}
 

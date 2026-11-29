@@ -95,17 +95,22 @@ public class Replay {
 			// Create a TextAnalyzer using the Context retrieved from the Trace file
 			final TextAnalyzer analyzer = new TextAnalyzer(analyzerContext);
 
-			// Apply the Config we retrieved from the Trace file
-			analyzer.configure(TextAnalyzer.Feature.COLLECT_STATISTICS, analysisConfig.isEnabled(TextAnalyzer.Feature.COLLECT_STATISTICS));
-			analyzer.configure(TextAnalyzer.Feature.DEFAULT_SEMANTIC_TYPES, analysisConfig.isEnabled(TextAnalyzer.Feature.DEFAULT_SEMANTIC_TYPES));
+			// Apply the Config we retrieved from the Trace file - every Feature flag and tunable, so the replay reproduces the original analysis
+			for (final TextAnalyzer.Feature feature : TextAnalyzer.Feature.values())
+				analyzer.configure(feature, analysisConfig.isEnabled(feature));
 			analyzer.setDetectWindow(analysisConfig.getDetectWindow());
 			analyzer.setMaxCardinality(analysisConfig.getMaxCardinality());
 			analyzer.setMaxInputLength(analysisConfig.getMaxInputLength());
 			analyzer.setMaxOutliers(analysisConfig.getMaxOutliers());
+			analyzer.setMaxInvalids(analysisConfig.getMaxInvalids());
 			analyzer.setMaxShapes(analysisConfig.getMaxShapes());
 			analyzer.setTopBottomK(analysisConfig.getTopBottomK());
-			analyzer.setPluginThreshold(analysisConfig.getThreshold());
-			analyzer.setDetectWindow(analysisConfig.getDetectWindow());
+			analyzer.setHistogramBins(analysisConfig.getHistogramBins());
+			analyzer.setQuantileRelativeAccuracy(analysisConfig.getQuantileRelativeAccuracy());
+			analyzer.setThreshold(analysisConfig.getThreshold());
+			// Only override the per-plugin thresholds if the original analysis did (-1 means each plugin used its own default)
+			if (analysisConfig.getPluginThreshold() != -1)
+				analyzer.setPluginThreshold(analysisConfig.getPluginThreshold());
 			if (analysisConfig.getLocaleTag() != null)
 				analyzer.setLocale(Locale.forLanguageTag(analysisConfig.getLocaleTag()));
 

@@ -292,7 +292,7 @@ public final class Utils {
 		if (totalSamples == 0)
 			return null;
 
-		final String HTML_CHECKER = "<!DOCTYPE html>|</?\\s*[a-z-][^>]*\\s*>|(\\&(?:[\\w\\d]+|#\\d+|#x[a-f\\d]+);)";
+		final String HTML_CHECKER = "<!DOCTYPE html>|</?\\s*[a-z-][^>]*>|(\\&(?:[\\w\\d]+|#\\d+|#x[a-f\\d]+);)";
 		final Pattern patternHTML = Pattern.compile(HTML_CHECKER);
 
 		int fmtJSON = 0;
@@ -308,7 +308,7 @@ public final class Utils {
 				continue;
 			final char first = sample.charAt(0);
 			final char last = sample.charAt(sample.length() - 1);
-			if (first == '{' || first == '[' && first == last && samples - fmtJSON < 5) {
+			if (((first == '{' && last == '}') || (first == '[' && last == ']')) && samples - fmtJSON < 5) {
 				try {
 					mapper.readTree(sample);
 					fmtJSON++;
@@ -347,7 +347,7 @@ public final class Utils {
 				continue;
 			}
 			if (first == '<' && samples - (fmtHTML + fmtXML) < 5) {
-				if (patternHTML.matcher(sample).groupCount() != 0)
+				if (patternHTML.matcher(sample).find())
 					fmtHTML++;
 				continue;
 			}

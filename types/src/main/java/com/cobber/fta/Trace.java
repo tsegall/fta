@@ -77,8 +77,11 @@ public class Trace {
 			}
 		}
 
-		if (!enabled || (streamName != null && !streamName.equals(context.getStreamName())))
+		// Tracing is off, or is targeted at a different stream - make sure every writer method is a no-op
+		if (!enabled || (streamName != null && !streamName.equals(context.getStreamName()))) {
+			enabled = false;
 			return;
+		}
 
 		if (traceDirectory == null)
 			traceDirectory = System.getProperty("java.io.tmpdir");
@@ -123,7 +126,7 @@ public class Trace {
 	 * @param sampleCount The number of samples we have seen so far
 	 */
 	public void recordSample(final String input, final long sampleCount) {
-		if (enabled && sampleCount < traceSampleCount) {
+		if (isActive() && sampleCount < traceSampleCount) {
 			try {
 				if (batchCount == 0)
 					traceWriter.write("\n{\n\"samples\": [\n");
@@ -148,7 +151,7 @@ public class Trace {
 	 * @param input The bulk samples
 	 */
 	public void recordBulk(final Map<String, Long> input) {
-		if (!enabled)
+		if (!isActive())
 			return;
 
 		try {
@@ -177,6 +180,9 @@ public class Trace {
 	}
 
 	public void persistSamples() {
+		if (!isActive())
+			return;
+
 		// Close out the Samples seen to date
 		try {
 			if (batchCount != 0) {
@@ -190,6 +196,9 @@ public class Trace {
 	}
 
 	public void tag(final String tag, final long sampleCount) {
+		if (!isActive())
+			return;
+
 		try {
 			final String output = String.format("{\"tag\": { \"name\": \"%s\", \"sampleCount\": %d, \"time\": %d } }%n", tag, sampleCount, System.currentTimeMillis());
 			traceWriter.write(output);
@@ -206,7 +215,7 @@ public class Trace {
 	 */
 	public void recordResult(final TextAnalysisResult result, final int internalErrors) {
 		// If tracing is enabled - output our conclusions
-		if (enabled) {
+		if (isActive()) {
 			try {
 				// Close out the Samples seen to date
 				if (batchCount != 0) {
@@ -226,6 +235,14 @@ public class Trace {
 				throw new TraceException("Cannot write analysis result to trace file", e);
 			}
 		}
+	}
+
+	/**
+	 * Is this Trace actually recording?
+	 * @return True if tracing is enabled for this stream and the trace file is open.
+	 */
+	public boolean isActive() {
+		return enabled && traceWriter != null;
 	}
 
 	/**

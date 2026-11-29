@@ -82,6 +82,20 @@ class AnalyzerSerializer {
 
 		try {
 			final TextAnalyzerWrapper wrapper = serializationMapper.readValue(serialized, TextAnalyzerWrapper.class);
+
+			// The serialized form may come from an untrusted source.  Never honor trace options embedded in it (they
+			// would allow the payload to choose where trace files are written) - tracing on a deserialized analyzer can
+			// only be enabled locally via the FTA_TRACE environment variable.
+			if (wrapper.analysisConfig != null)
+				wrapper.analysisConfig.setTraceOptions(null);
+
+			// Similarly, never allow embedded plugin definitions to read from the local file system.
+			if (wrapper.userDefinedPlugins != null)
+				for (final PluginDefinition plugin : wrapper.userDefinedPlugins)
+					if (plugin.content != null && "file".equals(plugin.content.type))
+						throw new FTAPluginException("Plugin '" + plugin.semanticType +
+								"' uses 'file' content, which is not permitted in a serialized analyzer - use 'inline' or 'resource' content");
+
 			ret = new TextAnalyzer(wrapper.analyzerContext);
 			ret.setConfig(wrapper.analysisConfig);
 
@@ -112,7 +126,7 @@ class AnalyzerSerializer {
 	static TextAnalyzer merge(final TextAnalyzer first, final TextAnalyzer second) throws FTAMergeException, FTAPluginException, FTAUnsupportedLocaleException {
 		first.emptyCache();
 		second.emptyCache();
-		final TextAnalyzer ret = new TextAnalyzer(first.getContext());
+		final TextAnalyzer ret = new TextAnalyzer(new AnalyzerContext(first.getContext()));
 
 		// We are merging two analyzers (assume they will not be used again - so persist the samples)
 		if (first.traceConfig != null) {
@@ -121,7 +135,7 @@ class AnalyzerSerializer {
 		}
 		if (second.traceConfig != null) {
 			second.traceConfig.persistSamples();
-			second.traceConfig.tag("merge.right", first.getFacts().getSampleCount());
+			second.traceConfig.tag("merge.right", second.getFacts().getSampleCount());
 		}
 
 		if (!first.getConfig().equals(second.getConfig()))
@@ -292,8 +306,15 @@ class AnalyzerSerializer {
 					ret.facts.variance = second.facts.variance;
 				else if (second.facts.variance == null)
 					ret.facts.variance = first.facts.variance;
-				else
-					ret.facts.variance = ((first.facts.matchCount - 1)*first.facts.variance + (second.facts.matchCount - 1)*second.facts.variance)/(first.facts.matchCount+second.facts.matchCount-2);
+				else {
+					// Variance is the population variance (M2/n), so combine using the parallel algorithm (Chan et al.)
+					// which includes the between-shard term to account for the shards having different means.
+					final double n1 = first.facts.matchCount;
+					final double n2 = second.facts.matchCount;
+					final double delta = second.facts.mean - first.facts.mean;
+					final double m2 = first.facts.variance * n1 + second.facts.variance * n2 + delta * delta * n1 * n2 / (n1 + n2);
+					ret.facts.variance = m2 / (n1 + n2);
+				}
 				ret.facts.currentM2 = ret.facts.variance * ret.facts.matchCount;
 			}
 		}

@@ -1,6 +1,30 @@
 
 ## Changes ##
 
+### 18.16.1
+ - fix: CI coverage - cli:test now depends on installDist (TestCLI runs the installed CLI binary, so it failed on clean checkouts)
+ - chore: Run the Coverage workflow on Java 21
+ - chore: Bump versions plugin to 0.67.0
+ - chore: Bump spotbugs plugin to 6.5.15
+ - chore: Bump jackson-annotations to 2.23
+ - chore: Bump slf4j-api to 2.0.20
+ - fix: Security - TextAnalyzer.deserialize() rejects user-defined plugins with 'file' content (prevented a serialized payload from reading arbitrary local files) and ignores embedded traceOptions (prevented a payload from choosing where trace files are written)
+ - fix: Trace - 'stream=<other>' or 'enabled=false' no longer cause a NullPointerException; all writer methods are no-ops when tracing is inactive
+ - fix: Content - inline list cache key now uses the full member list rather than Arrays.hashCode (colliding lists such as {"AO"} and {"B0"} shared one cached member set)
+ - fix: RegExpGenerator - backslash is now escaped, so columns containing '\\' produce a valid regular expression
+ - fix: Plugin threshold is now stored in AnalysisConfig, so it survives duplicate()/reAnalyze, RecordAnalyzer, serialize/deserialize and merge
+ - fix: duplicate() and merge() copy the AnalyzerContext, so a nested re-analysis no longer permanently marks the parent analyzer as nested
+ - fix: AnalysisConfig copy constructor now copies maxInvalids, histogramBins, allowEnglishAMPM and pluginThreshold; equals() includes all feature flags; add hashCode()
+ - fix: Merge - variance of merged shards now includes the between-shard term (standard deviation was too low when shard means differed)
+ - fix: Format detection - HTML check now actually matches (previously any value starting with '<' was HTML); JSON arrays are detected and non-JSON '{' values no longer bypass the attempt limit
+ - fix: ResultFinalizer - header-based exclusion iterates Semantic Types in a deterministic order (priority, then name)
+ - fix: CLI - --bulk totalCount no longer includes the next key's first row
+ - fix: CLI - header-only input (or --skip past EOF) reports 'No data records found' instead of a NullPointerException
+ - fix: CLI - --col equal to the number of fields (or below -1) reports 'Column does not exist' instead of ArrayIndexOutOfBoundsException
+ - fix: CLI - --validate 2 now honors --skip and --trailer; --noQuantiles is honored; the CSV reader is closed after processing
+ - fix: CLI - --replay restores every feature flag, the detection threshold and the original plugin threshold
+ - test: Add TestReviewFixes and CLI tests covering the above; correct TestLongs.meanSDCardinalityExceeded2, which asserted the incorrect merged standard deviation
+
 ### 18.16.0
  - chore: Bump gradle to 9.6.1
  - chore: Bump fastcsv to 4.3.1

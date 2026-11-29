@@ -8,7 +8,7 @@ pluginManagement {
 	}
 
 	plugins {
-		id "com.github.ben-manes.versions" version '0.61.0'
+		id "com.github.ben-manes.versions" version '0.67.0'
 	}
 }
 
@@ -42,7 +42,7 @@ includeBuild 'examples/webNG'
 dependencyResolutionManagement {
 	versionCatalogs {
 		libs {
-			version('fta', '18.16.0')
+			version('fta', '18.16.1')
 			version('jacoco', '0.8.16')
 
 // https://mvnrepository.com/artifact/de.siegmar/fastcsv
@@ -56,7 +56,7 @@ dependencyResolutionManagement {
 // https://mvnrepository.com/artifact/com.fasterxml.jackson.core/jackson-databind
 			library('jacksonDataBind', 'com.fasterxml.jackson.core:jackson-databind:2.23.0')
 // https://mvnrepository.com/artifact/com.fasterxml.jackson.core/jackson-annotations
-			library('jacksonAnnotations', 'com.fasterxml.jackson.core:jackson-annotations:2.22')
+			library('jacksonAnnotations', 'com.fasterxml.jackson.core:jackson-annotations:2.23')
 // https://mvnrepository.com/artifact/com.fasterxml.jackson.datatype/jackson-datatype-jsr310
 			library('jacksonDataType', 'com.fasterxml.jackson.datatype:jackson-datatype-jsr310:2.23.0')
 // https://mvnrepository.com/artifact/com.googlecode.libphonenumber/libphonenumber
@@ -68,7 +68,7 @@ dependencyResolutionManagement {
 // https://mvnrepository.com/artifact/dk.brics.automaton/automaton
 			library('automaton', 'dk.brics:automaton:1.13-1')
 // https://mvnrepository.com/artifact/org.slf4j/slf4j-api
-			library('slf4jAPI', 'org.slf4j:slf4j-api:2.0.18')
+			library('slf4jAPI', 'org.slf4j:slf4j-api:2.0.20')
 // https://mvnrepository.com/artifact/com.google.guava/guava
 			library('guava', 'com.google.guava:guava:33.8.0-jre')
 // https://mvnrepository.com/artifact/ch.qos.logback/logback-classic

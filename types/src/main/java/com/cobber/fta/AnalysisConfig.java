@@ -82,6 +82,9 @@ public class AnalysisConfig {
 
 	private int threshold = DETECTION_THRESHOLD_DEFAULT;
 
+	/** The detection threshold applied to every Semantic Type plugin, -1 indicates each plugin uses its own default. */
+	private int pluginThreshold = -1;
+
 	private int detectWindow = DETECT_WINDOW_DEFAULT;
 
 	/** The maximum input length. */
@@ -155,10 +158,13 @@ public class AnalysisConfig {
 	public AnalysisConfig(final AnalysisConfig other) {
 		this.maxCardinality = other.maxCardinality;
 		this.quantileRelativeAccuracy = other.quantileRelativeAccuracy;
+		this.histogramBins = other.histogramBins;
 		this.maxOutliers = other.maxOutliers;
+		this.maxInvalids = other.maxInvalids;
 		this.maxShapes = other.maxShapes;
 		this.topBottomK = other.topBottomK;
 		this.threshold = other.threshold;
+		this.pluginThreshold = other.pluginThreshold;
 		this.detectWindow = other.detectWindow;
 		this.maxInputLength = other.maxInputLength;
 		this.localeTag = other.localeTag;
@@ -170,6 +176,7 @@ public class AnalysisConfig {
 		this.formatDetection = other.formatDetection;
 		this.lengthQualifier = other.lengthQualifier;
 		this.noAbbreviationPunctuation = other.noAbbreviationPunctuation;
+		this.allowEnglishAMPM = other.allowEnglishAMPM;
 		this.nullTextAsNull = other.nullTextAsNull;
 		this.distributions = other.distributions;
 		this.approxDistinctCount = other.approxDistinctCount;
@@ -332,6 +339,25 @@ public class AnalysisConfig {
 		return ret;
 	}
 
+	/**
+	 * Get the detection Threshold applied to every Semantic Type plugin.
+	 * @return The threshold, or -1 if each plugin is using its own default threshold.
+	 */
+	public int getPluginThreshold() {
+		return pluginThreshold;
+	}
+
+	/**
+	 * Set the detection Threshold applied to every Semantic Type plugin.
+	 * @param pluginThreshold The new threshold (1-100), or -1 to have each plugin use its own default.
+	 * @return The previous value of this parameter.
+	 */
+	public int setPluginThreshold(final int pluginThreshold) {
+		final int ret = this.pluginThreshold;
+		this.pluginThreshold = pluginThreshold;
+		return ret;
+	}
+
 	public String getLocaleTag() {
 		return localeTag;
 	}
@@ -441,6 +467,19 @@ public class AnalysisConfig {
 				Objects.equals(localeTag, other.localeTag) &&
 				maxCardinality == other.maxCardinality && this.quantileRelativeAccuracy == other.quantileRelativeAccuracy &&
 				maxInputLength == other.maxInputLength && maxOutliers == other.maxOutliers &&
-				maxShapes == other.maxShapes && topBottomK == other.topBottomK && threshold == other.threshold && numericWidening == other.numericWidening;
+				maxShapes == other.maxShapes && topBottomK == other.topBottomK && threshold == other.threshold && numericWidening == other.numericWidening &&
+				pluginThreshold == other.pluginThreshold && histogramBins == other.histogramBins && maxInvalids == other.maxInvalids &&
+				collectStatistics == other.collectStatistics && distributions == other.distributions && approxDistinctCount == other.approxDistinctCount &&
+				collectShapes == other.collectShapes && formatDetection == other.formatDetection && lengthQualifier == other.lengthQualifier &&
+				noAbbreviationPunctuation == other.noAbbreviationPunctuation && allowEnglishAMPM == other.allowEnglishAMPM &&
+				nullTextAsNull == other.nullTextAsNull;
+	}
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(detectWindow, enableDefaultLogicalTypes, localeTag, maxCardinality, quantileRelativeAccuracy,
+				maxInputLength, maxOutliers, maxShapes, topBottomK, threshold, numericWidening, pluginThreshold, histogramBins,
+				maxInvalids, collectStatistics, distributions, approxDistinctCount, collectShapes, formatDetection, lengthQualifier,
+				noAbbreviationPunctuation, allowEnglishAMPM, nullTextAsNull);
 	}
 }

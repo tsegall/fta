@@ -1669,7 +1669,21 @@ public class TestLongs {
 
 		assertEquals((shardOneResult.getMean() + shardTwoResult.getMean())/2, mergedResult.getMean(), .1);
 		assertEquals(shardOneResult.getStandardDeviation(), shardTwoResult.getStandardDeviation(), .5);
-		assertEquals(shardOneResult.getStandardDeviation(), mergedResult.getStandardDeviation(), .5);
+
+		// The shards have very different means, so the merged (population) standard deviation must include the
+		// between-shard term - it is the standard deviation of the combined data, not that of either shard.
+		double sum = 0;
+		double sumSq = 0;
+		long n = 0;
+		for (int i = 1; i < 40000; i++) {
+			if (i == 20000)
+				continue;
+			sum += i;
+			sumSq += (double) i * i;
+			n++;
+		}
+		final double expectedStdDev = Math.sqrt(sumSq / n - (sum / n) * (sum / n));
+		assertEquals(mergedResult.getStandardDeviation(), expectedStdDev, .5);
 
 		TestSupport.checkHistogram(mergedResult, 10, false);
 		TestSupport.checkQuantiles(mergedResult);

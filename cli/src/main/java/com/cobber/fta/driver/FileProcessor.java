@@ -152,7 +152,6 @@ class FileProcessor {
 				name = row.getField(1);
 				final String fieldValue = row.getField(2);
 				final Long fieldCount = Long.valueOf(row.getField(3).trim());
-				totalCount += fieldCount;
 				if (previousKey == null || !key.equals(previousKey)) {
 					if (!bulkMap.isEmpty()) {
 						analyzer = new TextAnalyzer(previousName);
@@ -167,6 +166,8 @@ class FileProcessor {
 					previousKey = key;
 					previousName = name;
                 }
+				// Accumulate after any flush above, so this row is counted against its own key
+				totalCount += fieldCount;
                 bulkMap.put(fieldValue, fieldCount);
 			}
 
@@ -185,6 +186,28 @@ class FileProcessor {
 				output.printf("Field '%s' - %s%n", sanitize(analyzer.getStreamName()), result.asJSON(options.pretty, options.verbose));
 			}
 		}
+	}
+
+	private CsvReader<NamedCsvRecord> openCsv(final ParserSettings settings) throws IOException {
+		if (settings.withBOM)
+			return CsvReader.builder()
+				.fieldSeparator(settings.delimiter)
+				.quoteCharacter(settings.quoteCharacter)
+				.detectBomHeader(true)
+				.skipEmptyLines(false)
+				.extraFieldStrategy(FieldMismatchStrategy.IGNORE)
+				.missingFieldStrategy(FieldMismatchStrategy.IGNORE)
+				.build(NamedCsvRecordHandler.builder().allowDuplicateHeaderFields(true).build(),
+						Files.newInputStream(Path.of(filename)), Charset.forName(options.charset));
+
+		return CsvReader.builder()
+				.fieldSeparator(settings.delimiter)
+				.quoteCharacter(settings.quoteCharacter)
+				.skipEmptyLines(false)
+				.extraFieldStrategy(FieldMismatchStrategy.IGNORE)
+				.missingFieldStrategy(FieldMismatchStrategy.IGNORE)
+				.build(NamedCsvRecordHandler.builder().allowDuplicateHeaderFields(true).build(),
+						new BufferedReader(new InputStreamReader(new FileInputStream(new File(filename)), options.charset)));
 	}
 
 	private String sanitize(final String input) {
@@ -218,29 +241,7 @@ class FileProcessor {
 		final Map<Integer, RowCount> errors = new HashMap<>();
 
 		int processedRecords = 0;
-		try {
-			CsvReader<NamedCsvRecord> csv;
-
-			if (settings.withBOM)
-				csv = CsvReader.builder()
-					.fieldSeparator(settings.delimiter)
-					.quoteCharacter(settings.quoteCharacter)
-					.detectBomHeader(true)
-					.skipEmptyLines(false)
-					.extraFieldStrategy(FieldMismatchStrategy.IGNORE)
-					.missingFieldStrategy(FieldMismatchStrategy.IGNORE)
-					.build(NamedCsvRecordHandler.builder().allowDuplicateHeaderFields(true).build(),
-							Files.newInputStream(Path.of(filename)), Charset.forName(options.charset));
-			else
-				csv = CsvReader.builder()
-						.fieldSeparator(settings.delimiter)
-						.quoteCharacter(settings.quoteCharacter)
-						.skipEmptyLines(false)
-						.extraFieldStrategy(FieldMismatchStrategy.IGNORE)
-						.missingFieldStrategy(FieldMismatchStrategy.IGNORE)
-						.build(NamedCsvRecordHandler.builder().allowDuplicateHeaderFields(true).build(),
-								new BufferedReader(new InputStreamReader(new FileInputStream(new File(filename)), options.charset)));
-
+		try (CsvReader<NamedCsvRecord> csv = openCsv(settings)) {
 			// Skip the first <n> lines if requested
 			if (options.skip != 0) {
 				csv.skipLines(options.skip);
@@ -259,7 +260,7 @@ class FileProcessor {
 				// Are we looking at the header row?
 				if (rawRecordIndex == options.skip) {
 					numFields = rowRaw.getHeader().size();
-					if (options.col > numFields)
+					if (options.col >= numFields || options.col < -1)
 						throw new FTAProcessingException(filename, MessageFormat.format("Column {0} does not exist.  Only {1} field(s) in input.", options.col, numFields));
 
 					header = rowRaw.getHeader().toArray(new String[0]);
@@ -314,6 +315,10 @@ class FileProcessor {
 			throw new FTAProcessingException(filename, e.getMessage(), e);
 		}
 
+		// The Processor is created when the first record is seen - if there were none there is nothing to analyze
+		if (processor == null)
+			throw new FTAProcessingException(filename, "No data records found in input");
+
 		if (options.testmerge != 0)
 			processor = Processor.merge(processor, altProcessor);
 
@@ -354,10 +359,15 @@ class FileProcessor {
 				Pattern[] patterns = null;
 				rawRecordIndex = 0;
 
+				// Apply the same --skip and --trailer handling as the analysis pass, so we validate the same records
+				if (options.skip != 0)
+					csv.skipLines(options.skip);
+				final CircularBuffer validateBuffer = new CircularBuffer(options.trailer + 1);
+
 				TextAnalyzer[] analyzers = null;
 				for (final CloseableIterator<NamedCsvRecord> iter = csv.iterator(); iter.hasNext();) {
 					final NamedCsvRecord rowRaw = iter.next();
-					final String[] row = rowRaw.getFields().toArray(new String[0]);
+					final String[] rawRow = rowRaw.getFields().toArray(new String[0]);
 
 					// Are we looking at the header row?
 					if (rawRecordIndex == 0) {
@@ -371,8 +381,12 @@ class FileProcessor {
 					}
 
 					rawRecordIndex++;
-					if (row.length != numFields)
+					if (rawRow.length != numFields)
 						continue;
+					validateBuffer.add(rawRow);
+					if (!validateBuffer.isFull())
+						continue;
+					final String[] row = validateBuffer.get();
 
 					for (int i = 0; i < numFields; i++) {
 						if (options.col == -1 || options.col == i) {

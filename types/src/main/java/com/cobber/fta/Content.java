@@ -15,8 +15,6 @@
  */
 package com.cobber.fta;
 
-import java.util.Arrays;
-
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 /**
@@ -47,14 +45,24 @@ public class Content {
 
 	@JsonIgnore
 	public String getCacheKey() {
-		if (INLINE.equals(type))
-			return type + "---" + Arrays.hashCode(members);
+		// Key inline content on the full member list (length-prefixed so it is unambiguous) - a hash alone can collide,
+		// which would cause two different plugins to share one cached member set.
+		if (INLINE.equals(type)) {
+			final StringBuilder key = new StringBuilder(type).append("---");
+			if (members != null)
+				for (final String member : members)
+					key.append(member.length()).append(':').append(member);
+			return key.toString();
+		}
 
 		return type + "---" +  reference;
 	}
 
 	@Override
 	public String toString() {
+		if (INLINE.equals(type))
+			return type + "---" + (members == null ? 0 : members.length) + " members";
+
 		return getCacheKey();
 	}
 }

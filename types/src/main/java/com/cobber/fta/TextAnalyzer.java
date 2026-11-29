@@ -90,7 +90,6 @@ import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
  */
 public class TextAnalyzer {
 	/** Plugin Threshold for detection - by default this is unset and sensible defaults are used. */
-	private int pluginThreshold = -1;
 
 	private Locale locale = Locale.getDefault();
 
@@ -264,7 +263,8 @@ public class TextAnalyzer {
 	}
 
 	public TextAnalyzer duplicate() throws FTAPluginException {
-		final TextAnalyzer ret = new TextAnalyzer(getContext());
+		// Copy the context - the duplicate may be marked as nested, which must not leak back into this analyzer
+		final TextAnalyzer ret = new TextAnalyzer(new AnalyzerContext(getContext()));
 
 		ret.setExternalFacts(getFacts().external);
 		ret.setConfig(new AnalysisConfig(getConfig()));
@@ -390,7 +390,7 @@ public class TextAnalyzer {
 		if (threshold <= 0 || threshold > 100)
 			throw new IllegalArgumentException("Plugin Threshold must be between 0 and 100");
 
-		this.pluginThreshold = threshold;
+		analysisConfig.setPluginThreshold(threshold);
 	}
 
 	/**
@@ -400,7 +400,7 @@ public class TextAnalyzer {
 	 * @return The current threshold.
 	 */
 	public int getPluginThreshold() {
-		return pluginThreshold;
+		return analysisConfig.getPluginThreshold();
 	}
 
 	/**
@@ -982,8 +982,8 @@ public class TextAnalyzer {
 			else
 				regExpTypes.add((LogicalTypeRegExp)logical);
 
-			if (pluginThreshold != -1)
-				logical.setThreshold(pluginThreshold);
+			if (analysisConfig.getPluginThreshold() != -1)
+				logical.setThreshold(analysisConfig.getPluginThreshold());
 		}
 
 		// Sort each of the plugins based on their priority (lower is referenced first)
@@ -1058,7 +1058,7 @@ public class TextAnalyzer {
 		ac.localizedYes = localizedYes;
 		ac.localizedNo = localizedNo;
 		ac.reflectionSamples = reflectionSamples;
-		ac.pluginThreshold = pluginThreshold;
+		ac.pluginThreshold = analysisConfig.getPluginThreshold();
 		ac.infiniteTypes = infiniteTypes;
 		ac.finiteTypes = finiteTypes;
 		ac.regExpTypes = regExpTypes;
@@ -1675,6 +1675,10 @@ public class TextAnalyzer {
 	/**
 	 * Create a new TextAnalyzer from a serialized representation - used in concert with {@link #serialize()} and {@link #merge(TextAnalyzer, TextAnalyzer)}
 	 * to merge TextAnalyzers run on separate shards into a single TextAnalyzer and hence a single TextAnalysisResult.
+	 * <p>
+	 * Security: trace options embedded in the serialized form are ignored, and user-defined plugins with 'file' content
+	 * are rejected.  User-defined regular-expression plugins in the serialized form are still compiled and executed, so
+	 * only deserialize input from a trusted source.
 	 * @param serialized The serialized form of a TextAnalyzer.
 	 * @return A new TextAnalyzer which can be merged with another TextAnalyzer to product a single result.
 	 * @throws FTAMergeException When we fail to de-serialize the provided String.

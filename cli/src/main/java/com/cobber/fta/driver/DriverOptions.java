@@ -91,6 +91,7 @@ public class DriverOptions {
 		this.noAnalysis = other.noAnalysis;
 		this.noSemanticTypes = other.noSemanticTypes;
 		this.noDistributions = other.noDistributions;
+		this.noQuantiles = other.noQuantiles;
 		this.noStatistics = other.noStatistics;
 		this.noNullTextAsNull = other.noNullTextAsNull;
 		this.output = other.output;
