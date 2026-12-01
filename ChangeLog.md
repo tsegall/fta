@@ -1,6 +1,10 @@
 
 ## Changes ##
 
+### 18.16.2
+ - chore: Bump slf4j-simple (SpotBugs logger) to 2.0.20
+ - chore: Bump webNG frontend npm dependencies (vite 8.4.0, vue 3.5.46, postcss 8.5.34, nanoid 3.3.20, source-map-js 1.3.0) to resolve Dependabot alerts
+
 ### 18.16.1
  - fix: CI coverage - cli:test now depends on installDist (TestCLI runs the installed CLI binary, so it failed on clean checkouts)
  - chore: Run the Coverage workflow on Java 21

@@ -219,6 +219,11 @@ subprojects {
 		ignoreFailures = true
 	}
 
+	// The SpotBugs plugin otherwise supplies its own (older) slf4j-simple as the logger for SpotBugs itself
+	dependencies {
+		spotbugsSlf4j libs.slf4jSimple
+	}
+
 	tasks.withType(com.github.spotbugs.snom.SpotBugsTask) {
 		reports {
 		xml.required = false
