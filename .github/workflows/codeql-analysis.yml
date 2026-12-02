@@ -39,7 +39,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v6
 
     # The build rejects JDK 22+ (DataSketches), and the runner default JDK is newer
     - name: Set up JDK 21
