@@ -15,7 +15,7 @@
  */
 package com.cobber.fta;
 
-import java.util.concurrent.TimeUnit;
+import java.time.Duration;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
@@ -26,7 +26,7 @@ public class CacheLRU<K, V> {
     public CacheLRU(final int capacity) {
         this.cache = CacheBuilder.newBuilder()
                 .maximumSize(capacity)
-                .expireAfterAccess(10, TimeUnit.MINUTES)
+                .expireAfterAccess(Duration.ofMinutes(10))
                 .build();
     }
 

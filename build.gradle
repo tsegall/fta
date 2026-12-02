@@ -1,5 +1,5 @@
 plugins {
-	id "com.github.ben-manes.versions"
+	id "io.github.ben-manes.versions"
 	id "com.github.spotbugs" version "6.5.15" apply false
 }
 
@@ -7,7 +7,7 @@ import com.github.spotbugs.snom.Confidence
 import com.github.spotbugs.snom.Effort
 
 wrapper {
-	gradleVersion = '9.9.2'
+	gradleVersion = '9.9.3'
 }
 
 if (JavaVersion.current() > JavaVersion.VERSION_21) {
@@ -87,7 +87,7 @@ subprojects {
 	apply plugin: 'signing'
 	apply plugin: 'maven-publish'
 
-	version = libs.versions.fta.get()
+	version = rootProject.libs.versions.fta.get()
 	group = "com.cobber.fta"
 
 	compileJava {
@@ -105,7 +105,7 @@ subprojects {
 	}
 
 	jacoco {
-		toolVersion = libs.versions.jacoco.get()
+		toolVersion = rootProject.libs.versions.jacoco.get()
 	}
 
 	jacocoTestReport {
@@ -221,7 +221,7 @@ subprojects {
 
 	// The SpotBugs plugin otherwise supplies its own (older) slf4j-simple as the logger for SpotBugs itself
 	dependencies {
-		spotbugsSlf4j libs.slf4jSimple
+		spotbugsSlf4j rootProject.libs.slf4jSimple
 	}
 
 	tasks.withType(com.github.spotbugs.snom.SpotBugsTask) {

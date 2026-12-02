@@ -1,6 +1,13 @@
 
 ## Changes ##
 
+### 18.16.3
+ - chore: Bump gradle to 9.9.3
+ - chore: Bump libphonenumber to 9.0.45
+ - chore: Bump examples - Spring Boot 4.2.0 (webNG), fastcsv 4.4.1, logback-classic 1.6.8 (minicli), versions plugin 0.67.0 (webNG), wrapper gradleVersion 9.9.3
+ - chore: Fix Gradle 10 deprecations - explicit rootProject.libs in subprojects, versions plugin id io.github.ben-manes.versions
+ - refactor: CacheLRU uses Guava expireAfterAccess(Duration) instead of deprecated (long, TimeUnit) form
+
 ### 18.16.2
  - chore: Bump slf4j-simple (SpotBugs logger) to 2.0.20
  - chore: Bump webNG frontend npm dependencies (vite 8.4.0, vue 3.5.46, postcss 8.5.34, nanoid 3.3.20, source-map-js 1.3.0) to resolve Dependabot alerts

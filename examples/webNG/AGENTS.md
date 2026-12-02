@@ -10,7 +10,7 @@ webNG is a Spring Boot + Vue 3 web application that exposes the FTA (Fast Text A
 
 ```bash
 # First time only — generate the Gradle wrapper
-gradle wrapper --gradle-version 9.9.2
+gradle wrapper --gradle-version 9.9.3
 
 # Build frontend and start the server (production mode)
 ./gradlew bootRun
@@ -93,7 +93,7 @@ CORS is allowed from `http://localhost:5173` (Vite dev server).
 ## Dependencies
 
 ### Backend
-- Spring Boot 4.0.6 (`spring-boot-starter-web`) — Jackson 3.x is bundled; imports use `tools.jackson.databind` not `com.fasterxml.jackson.databind`
+- Spring Boot 4.2.0 (`spring-boot-starter-web`) — Jackson 3.x is bundled; imports use `tools.jackson.databind` not `com.fasterxml.jackson.databind`
 - `com.cobber.fta:fta:18.+`
 - `de.siegmar:fastcsv:4.2.0`
 - `com.github.node-gradle.node:7.1.0` (Gradle plugin)
