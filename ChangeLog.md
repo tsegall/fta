@@ -1,6 +1,11 @@
 
 ## Changes ##
 
+### 18.16.4
+ - chore: Bump jackson-core to 2.23.1
+ - chore: Bump jackson-databind to 2.23.1
+ - chore: Bump jackson-datatype-jsr310 to 2.23.1
+
 ### 18.16.3
  - chore: Bump gradle to 9.9.3
  - chore: Bump libphonenumber to 9.0.45
