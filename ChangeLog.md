@@ -1,6 +1,11 @@
 
 ## Changes ##
 
+### 18.16.5
+ - chore: Bump gradle to 9.9.4
+ - chore: Bump libphonenumber to 9.0.46
+ - chore: Bump examples - wrapper gradleVersion 9.9.4
+
 ### 18.16.4
  - chore: Bump jackson-core to 2.23.1
  - chore: Bump jackson-databind to 2.23.1
