@@ -1,6 +1,12 @@
 
 ## Changes ##
 
+### 18.16.6
+ - chore: Bump logback-classic to 1.6.10
+ - chore: Bump testng to 7.13.0
+ - chore: Bump examples - Spring Boot 4.2.1 (webNG), logback-classic 1.6.10 (minicli)
+ - chore: Bump webNG frontend npm dependencies (vite 8.4.6, vue 3.5.48, vue-router 5.7.7, @vitejs/plugin-vue 6.1.2)
+
 ### 18.16.5
  - chore: Bump gradle to 9.9.4
  - chore: Bump libphonenumber to 9.0.46

@@ -42,7 +42,7 @@ includeBuild 'examples/webNG'
 dependencyResolutionManagement {
 	versionCatalogs {
 		libs {
-			version('fta', '18.16.5')
+			version('fta', '18.16.6')
 			version('jacoco', '0.8.16')
 
 // https://mvnrepository.com/artifact/de.siegmar/fastcsv
@@ -74,7 +74,7 @@ dependencyResolutionManagement {
 // https://mvnrepository.com/artifact/com.google.guava/guava
 			library('guava', 'com.google.guava:guava:33.8.0-jre')
 // https://mvnrepository.com/artifact/ch.qos.logback/logback-classic
-			library('logbackClassic', 'ch.qos.logback:logback-classic:1.6.8')
+			library('logbackClassic', 'ch.qos.logback:logback-classic:1.6.10')
 // https://mvnrepository.com/artifact/com.datadoghq/sketches-java
 			library('sketches', 'com.datadoghq:sketches-java:0.8.3')
 // https://mvnrepository.com/artifact/org.apache.datasketches/datasketches-java
@@ -82,7 +82,7 @@ dependencyResolutionManagement {
 		}
 		testLibs {
 // https://mvnrepository.com/artifact/org.testng/testng
-			library('testng', 'org.testng:testng:7.12.0')
+			library('testng', 'org.testng:testng:7.13.0')
 		}
 	}
 }

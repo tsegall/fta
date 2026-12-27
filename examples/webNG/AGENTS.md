@@ -93,9 +93,9 @@ CORS is allowed from `http://localhost:5173` (Vite dev server).
 ## Dependencies
 
 ### Backend
-- Spring Boot 4.2.0 (`spring-boot-starter-web`) — Jackson 3.x is bundled; imports use `tools.jackson.databind` not `com.fasterxml.jackson.databind`
+- Spring Boot 4.2.1 (`spring-boot-starter-web`) — Jackson 3.x is bundled; imports use `tools.jackson.databind` not `com.fasterxml.jackson.databind`
 - `com.cobber.fta:fta:18.+`
-- `de.siegmar:fastcsv:4.2.0`
+- `de.siegmar:fastcsv:4.4.1`
 - `com.github.node-gradle.node:7.1.0` (Gradle plugin)
 
 ### Frontend
