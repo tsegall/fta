@@ -132,7 +132,7 @@ This prints the plugin definition, then `true`/`false` for each input row, then 
 
 **Example projects**: all 17 example `build.gradle` files reference the library as `fta:X.+` or `fta-core:X.+`. When the **major or minor** version changes, update the `X` in every example file to match. On patch-only bumps this is not required.
 
-**Publishing**: releases reach Maven Central via GitHub Actions. Push a version tag (`git tag vX.Y.Z && git push --tags`) — the workflow stages the artifacts and promotes them to Central automatically. Do not run `PUBLISH.sh` manually; it has been superseded by the workflow.
+**Publishing**: releases reach Maven Central via GitHub Actions. The publish workflow is triggered by **creating a GitHub release**, not by pushing a tag. With the version commit already pushed to `main`, run `./TAGIT.sh` (local, untracked script) — it tags the commit, pushes the tag, and creates the release with notes from the matching `ChangeLog.md` section; the workflow then stages the artifacts and promotes them to Central automatically. If the tag has already been pushed, `TAGIT.sh` will refuse to run; create the release directly with `gh release create vX.Y.Z --verify-tag --title X.Y.Z --notes-file <notes>`. The release is created by the active `gh` account, so check `gh auth status` first (`gh auth switch --user tsegall`). Do not run `PUBLISH.sh` manually; it has been superseded by the workflow.
 
 ## ChangeLog Conventions
 
