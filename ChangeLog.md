@@ -1,6 +1,10 @@
 
 ## Changes ##
 
+### 18.16.7
+ - chore: Bump webNG frontend npm dependencies (vue 3.5.49)
+ - chore: Bump GitHub Actions - actions/checkout v7, actions/setup-java v6, codecov/codecov-action v7
+
 ### 18.16.6
  - chore: Bump logback-classic to 1.6.10
  - chore: Bump testng to 7.13.0
